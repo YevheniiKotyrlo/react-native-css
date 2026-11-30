@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Renders a View styled by `border` and by each physical edge shorthand with a light-dark() colour, in the light and the
-// dark scheme, beside `border-top-color` with the same light-dark(), and prints the rules the compiler writes for each.
+// Renders a View styled by `border`, by each physical edge shorthand and by `border-color` with a light-dark() colour, in
+// the light and the dark scheme, beside `border-top-color` with the same light-dark(), and prints the rules the compiler writes for each.
 // Exits 1 while a shorthand keeps its light colour in the dark scheme or its dark style gains a key its light style lacks;
 // 0 once every shorthand sets its dark colour on the key its light colour is on, and nothing else; 2 when a step before
 // the check fails, runs past its deadline, or a case fails another way (a light colour missing, `border-top-color` wrong).
@@ -23,6 +23,8 @@ const colourKey = {
   "border-right": "borderRightColor",
   "border-bottom": "borderBottomColor",
   "border-left": "borderLeftColor",
+  // light-dark() on the top and bottom edges, red on the left and right
+  "border-color": "borderTopColor",
   "border-top-color": "borderTopColor",
 };
 const control = "border-top-color";
@@ -217,20 +219,22 @@ if (otherwise.length > 0)
   verdict(2, `ERROR: a case fails another way: ${otherwise.join("; ")}`);
 if (failing.length > 0) {
   const names = failing.map((item) => item.property).join(", ");
-  const kept = failing.every((item) => item.darkColour === light)
+  const allKept = failing.every((item) => item.darkColour === light);
+  const kept = allKept
     ? `keep ${light} on their colour key`
     : `set their colour key to ${failing.map((item) => `${item.key} ${JSON.stringify(item.darkColour ?? null)}`).join(", ")}`;
-  const keys = [...new Set(failing.flatMap((item) => item.added))];
+  const keys = [...new Set(failing.flatMap((item) => item.added))].join(", ");
+  const added = !keys
+    ? ""
+    : allKept
+      ? `, and their dark colour lands on ${keys} instead`
+      : `, and add ${keys}`;
   verdict(
     1,
-    `DEFECT: in the dark scheme ${failing.length} of 5 shorthands (${names}) ${kept}` +
-      (keys.length > 0
-        ? ` and add ${keys.join(", ")}, keys React Native does not read`
-        : "") +
-      `, while ${control}: light-dark() switches ${colourKey[control]} to ${dark}`,
+    `DEFECT: in the dark scheme ${failing.length} of ${Object.keys(colourKey).length - 1} shorthands (${names}) ${kept}${added}, while ${control}: light-dark() switches ${colourKey[control]} to ${dark}`,
   );
 }
 verdict(
   0,
-  `FIXED: in the dark scheme border and the four physical edge shorthands set ${dark} on the key their light colour is on, and add no key`,
+  `FIXED: in the dark scheme border, the four physical edge shorthands and border-color set ${dark} on the key their light colour is on, and add no key`,
 );

@@ -14,6 +14,7 @@ const declarations = [
   "border-right: 2px solid light-dark(#2266ee, #66aaff)",
   "border-bottom: 2px solid light-dark(#2266ee, #66aaff)",
   "border-left: 2px solid light-dark(#2266ee, #66aaff)",
+  "border-color: light-dark(#2266ee, #66aaff) red",
   "border-top-color: light-dark(#2266ee, #66aaff)",
 ];
 
