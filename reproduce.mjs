@@ -183,7 +183,7 @@ for (const {
   const property = declaration.slice(0, declaration.indexOf(":"));
   const key = colourKey[property];
   console.log("");
-  console.log(`.card { ${declaration}; }`);
+  console.log(`.card { color-scheme: light dark; ${declaration}; }`);
   console.log("  compiled rules:");
   for (const rule of rules) console.log(`    ${JSON.stringify(rule)}`);
   console.log(`  rendered, light scheme: ${JSON.stringify(lightStyle)}`);

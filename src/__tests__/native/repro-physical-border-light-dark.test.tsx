@@ -36,7 +36,8 @@ afterAll(() => {
 });
 
 test.each(declarations)("%s", (declaration) => {
-  const css = `.card { ${declaration}; }`;
+  // `color-scheme: light dark` lets light-dark() follow the dark scheme, as a browser needs it to.
+  const css = `.card { color-scheme: light dark; ${declaration}; }`;
   const rules = (compile(css).stylesheet().s ?? [])
     .filter((rule) => rule[0] === "card")
     .flatMap((rule) => rule[1]);
