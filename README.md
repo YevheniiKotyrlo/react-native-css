@@ -12,7 +12,7 @@ The goal of this library is to provide the most complete CSS support for React N
 
 ### Metro based projects
 
-> [!TIP]  
+> [!TIP]
 > Most React Native projects use Metro as the bundler.
 
 You will need to add `withReactNativeCSS` to your Metro configuration.
@@ -189,7 +189,7 @@ export default function App() {
 }
 ```
 
-> [!IMPORTANT]  
+> [!IMPORTANT]
 > The hook returns a React Element, not a style object.
 
 #### `useNativeCssStyle`
@@ -213,7 +213,7 @@ export default function App() {
 }
 ```
 
-> [!IMPORTANT]  
+> [!IMPORTANT]
 > This hook may will only work on native platforms. It will return an empty object on web.
 > This hook may not support all features of the library.
 > This hooks does not support container queries or inheritance for children elements.
@@ -238,7 +238,7 @@ export default function App() {
 }
 ```
 
-> [!IMPORTANT]  
+> [!IMPORTANT]
 > This hook may will only work on native platforms. It will return `undefined` on web.
 > This hook may not support all features of the library.
 
@@ -256,26 +256,28 @@ It is preferable that all CSS variables are set via CSS. If you need values to c
 }
 ```
 
-As a last resort, you can use `VariableContext` to dynamically set CSS variables in JavaScript
+As a last resort, you can use `VariableContextProvider` to dynamically set CSS variables in JavaScript
 
 ```ts
-import { VariableContext } from 'react-native-css';
+import { VariableContextProvider } from 'react-native-css';
 
 export default function App() {
   return (
-    <VariableContext values={{ "--my-color": "red" }}>
+    <VariableContextProvider value={{ "--my-color": "red" }}>
       <Text className="my-color-text">
         Hello, world!
       </Text>
-    </VariableContext>
+    </VariableContextProvider>
   )
 }
 ```
 
-This API only allows for setting CSS variables as primitive values. For more complex styles, you will need to use a helper CSS class.
+A custom property holds a token stream on web and a structured value on native, so this API accepts the values both platforms honour: a string, a number, or an array of those (the `CustomPropertyValue` type).
 
-> [!IMPORTANT]  
-> By using `VariableContext` you may need to disable the `inlineVariable` optimization
+An array is a comma-separated CSS list — a `font-family` stack, a `transition-property` list. A value whose parts are separated by spaces, such as a `box-shadow`, is a single string. `undefined` leaves the property unset, so an ancestor's value inherits. Anything beyond that needs a helper CSS class.
+
+> [!IMPORTANT]
+> By using `VariableContextProvider` you may need to disable the `inlineVariable` optimization
 
 ## Compiler warnings
 
@@ -388,7 +390,7 @@ yarn example start:build # Rebuild the project and start Expo CLI
 yarn example start:debug # Rebuild the project and start Expo CLI with debug logging
 ```
 
-> [!TIP]  
+> [!TIP]
 > `start:build` and `start:debug` will clear the cache before starting the Expo CLI. If you are experiencing issue with `yarn example start` not reflecting your changes, try running `yarn example start:build` or `yarn example start:debug`.
 
 ## License

@@ -194,3 +194,44 @@ test("an inline vars() of another name leaves a variable's reference to the init
 
   expect(screen.getByTestId(testID).props.style).toStrictEqual({ width: 0 });
 });
+
+test("vars: an array is a list the declaration consumes", () => {
+  registerCSS(`.my-class { font-variant-caps: var(--font-variant); }`);
+
+  render(
+    <View
+      testID={testID}
+      className="my-class"
+      style={vars({ "--font-variant": ["small-caps"] })}
+    />,
+  );
+
+  // fontVariant takes an array, so the list must survive the variable pipeline as a list
+  expect(screen.getByTestId(testID).props.style).toStrictEqual({
+    fontVariant: ["small-caps"],
+  });
+});
+
+test("vars: undefined leaves the property unset", () => {
+  // Kept, so the runtime resolves the variable the inline entry leaves unset
+  registerCSS(
+    `
+    .my-class { color: var(--color); }
+    .green { --color: #123456; }
+  `,
+    { inlineVariables: false },
+  );
+
+  render(
+    <View
+      testID={testID}
+      className="my-class green"
+      style={vars({ color: undefined })}
+    />,
+  );
+
+  // An unset inline value lets the class's --color through
+  expect(screen.getByTestId(testID).props.style).toStrictEqual({
+    color: "#123456",
+  });
+});

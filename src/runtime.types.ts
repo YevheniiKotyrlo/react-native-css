@@ -145,6 +145,15 @@ export type InlineStyle =
   | (Record<string, unknown> | undefined | null)[]
   | (() => unknown);
 
+/*******************************    Variables    ******************************/
+
+// The values both platforms honour; an array is a comma-separated list
+export type CustomPropertyValue =
+  | string
+  | number
+  | undefined
+  | (string | number)[];
+
 /*********************************    Misc    *********************************/
 
 export type Props = Record<string, any> | undefined | null;

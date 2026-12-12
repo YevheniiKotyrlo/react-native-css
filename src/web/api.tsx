@@ -13,7 +13,11 @@ import type {
   StyledOptions,
 } from "react-native-css";
 
-import type { ReactComponent, Styled } from "../runtime.types";
+import type {
+  CustomPropertyValue,
+  ReactComponent,
+  Styled,
+} from "../runtime.types";
 import { assignStyle } from "./assign-style";
 
 const defaultMapping: StyledConfiguration<ComponentType<{ style: unknown }>> = {
@@ -79,10 +83,12 @@ export const colorScheme: ColorScheme = {
 /**
  * @deprecated Use `<VariableContextProvider />` instead.
  */
-export function vars(variables: Record<string, string | number>) {
+export function vars(variables: Record<string, CustomPropertyValue>) {
   const $variables: Record<string, string> = {};
 
   for (const [key, value] of Object.entries(variables)) {
+    if (value === undefined) continue;
+
     if (key.startsWith("--")) {
       $variables[key] = value.toString();
     } else {
@@ -93,7 +99,9 @@ export function vars(variables: Record<string, string | number>) {
 }
 
 export function VariableContextProvider(
-  props: PropsWithChildren<{ value: Record<`--${string}`, string | number> }>,
+  props: PropsWithChildren<{
+    value: Record<`--${string}`, CustomPropertyValue>;
+  }>,
 ) {
   const style = useMemo(() => {
     return {
